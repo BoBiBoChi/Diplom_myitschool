@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4" style="max-width: 500px;">
+    <div class="p-4 bg-dark text-white rounded shadow">
+
+        <ul class="nav nav-tabs" id="authTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link {% if active_tab == 'login' %}active{% endif %}" id="login-tab" data-bs-toggle="tab" data-bs-target="#login" type="button">Вход</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link {% if active_tab == 'register' %}active{% endif %}" id="register-tab" data-bs-toggle="tab" data-bs-target="#register" type="button">Регистрация</button>
+            </li>
+        </ul>
+
+        <div class="tab-content mt-3">
+            <div class="tab-pane fade {% if active_tab == 'login' %}show active{% endif %}" id="login">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ login_form.as_p }}
+                    <div class="text-center mt-3">
+                        <button type="submit" name="login" class="btn btn-primary">Войти</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="tab-pane fade {% if active_tab == 'register' %}show active{% endif %}" id="register">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ register_form.as_p }}
+                    <div class="text-center mt-3">
+                        <button type="submit" name="register" class="btn btn-success">Создать аккаунт</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<style>
+form input, form select, form textarea {
+    background-color: #343434 !important;
+    color: #f8f9fa !important;
+    border: 1px solid #6c757d !important;
+    border-radius: 4px;
+}
+.nav-tabs .nav-link { color: #ffffff; background-color: #2a2a2a; border: 1px solid #444; transition: 0.2s; }
+.nav-tabs .nav-link.active { background-color: #007bff; border-color: #007bff; }
+</style>
+{% endblock %}
+
+
+
+

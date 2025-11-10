@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="container mt-4">
+    <div class="p-4 bg-dark text-white rounded shadow" style="max-width: 1530px; margin:auto;">
+        <h1 class="mb-4">Новости</h1>
+        <div class="row g-4">
+            <div class="col-md-8">
+                {% for item in news %}
+                <a href="{% url 'news_detail' item.id %}" class="d-flex text-decoration-none text-white align-items-center mb-3 py-3" style="border-bottom: 1px solid rgba(255,255,255,0.2);">
+                    {% if item.image %}
+                    <div class="flex-shrink-0" style="width: 200px; height: 120px; overflow: hidden; border-radius:8px;">
+                        <img src="{{ item.image.url }}" alt="{{ item.title }}" class="w-100 h-100" style="object-fit: cover; transition: transform 0.3s;">
+                    </div>
+                    {% endif %}
+                    <div class="ms-3 flex-grow-1">
+                        <h5 class="mb-1 news-title" style="font-size:1.7rem;">{{ item.title }}</h5>
+                        <div class="d-flex align-items-center gap-3">
+                            <small>{{ item.pub_date|date:"d.m.Y H:i" }}</small>
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-eye me-1"></i>
+                                <small>{{ item.views }}</small>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-chat-left-text me-1"></i>
+                                <small>{{ item.comments.count }}</small>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+
+                <nav aria-label="Page navigation" class="mt-3">
+                  <ul class="pagination justify-content-center">
+                    {% if news.has_previous %}
+                      <li class="page-item"><a class="page-link" href="?page={{ news.previous_page_number }}">&laquo;</a></li>
+                    {% else %}
+                      <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
+                    {% endif %}
+                    {% for num in news.paginator.page_range %}
+                      {% if num == news.number %}
+                        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                      {% elif num >= news.number|add:-2 and num <= news.number|add:2 %}
+                        <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                      {% elif num == 1 %}
+                        <li class="page-item"><a class="page-link" href="?page=1">1</a></li>
+                        {% if news.number > 4 %}<li class="page-item disabled"><span class="page-link">...</span></li>{% endif %}
+                      {% elif num == news.paginator.num_pages %}
+                        {% if news.number < news.paginator.num_pages|add:-3 %}<li class="page-item disabled"><span class="page-link">...</span></li>{% endif %}
+                        <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                      {% endif %}
+                    {% endfor %}
+                    {% if news.has_next %}
+                      <li class="page-item"><a class="page-link" href="?page={{ news.next_page_number }}">&raquo;</a></li>
+                    {% else %}
+                      <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
+                    {% endif %}
+                  </ul>
+                </nav>
+            </div>
+
+            <div class="col-md-4">
+                <h1 style="font-size:1.7rem;">Все обсуждают</h1>
+                <div class="d-flex flex-column gap-3 mt-2">
+                {% for popular_news in popular_news_list %}
+                    <a href="{% url 'news_detail' popular_news.id %}" class="text-decoration-none text-white p-3 rounded shadow-sm" style="background-color:#2a2a2a; display:flex; flex-direction:column; align-items:center;">
+                        {% if popular_news.image %}
+                        <div class="flex-shrink-0 mb-2" style="width: 360px; height: 240px; overflow: hidden; border-radius:8px;">
+                            <img src="{{ popular_news.image.url }}" alt="{{ popular_news.title }}" class="w-100 h-100" style="object-fit: cover;">
+                        </div>
+                        {% endif %}
+                        <h5 class="popular-news-title mb-1" style="font-size:1.7rem; text-align:center;">{{ popular_news.title }}</h5>
+                        <div class="d-flex align-items-center gap-3 mt-1 justify-content-center flex-wrap">
+                            <i class="bi bi-eye"></i><small>{{ popular_news.views }}</small>
+                            <i class="bi bi-chat-left-text"></i><small>{{ popular_news.comments.count }}</small>
+                            <small>{{ popular_news.pub_date|date:"d.m.Y H:i" }}</small>
+                        </div>
+                    </a>
+                {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.news-title, .popular-news-title { transition: color 0.25s, text-shadow 0.25s; }
+.news-title:hover, .popular-news-title:hover { color: #66ccff; text-shadow: 0 0 6px rgba(102,204,255,0.5); text-decoration: underline; }
+a:hover { background-color: rgba(255,255,255,0.05); }
+img:hover { transform: scale(1.05); }
+
+.pagination .page-item { margin: 0 4px; }
+.pagination .page-link {
+    color: #ffffff; background: none !important;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 8px; padding: 8px 14px; min-width: 45px; text-align: center; font-size: 1.1rem; transition: 0.2s;
+}
+.pagination .page-item.active .page-link {
+    background-color: #007bff !important;
+    border-color: #007bff !important;
+}
+.pagination .page-item:not(.active):not(.disabled) .page-link:hover {
+    background-color: #007bff; border-color: #007bff; color: #ffffff;
+}
+.pagination .page-item.disabled .page-link { opacity: 0.3; cursor: not-allowed; }
+</style>
+{% endblock %}
+
+
+
+
+
+
+
+

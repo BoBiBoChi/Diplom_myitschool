@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4" style="max-width: 600px;">
+    <div class="p-4 bg-dark text-white rounded shadow">
+
+        <h2 class="mb-4">Редактирование профиля — {{ request.user.username }}</h2>
+
+        <h5>Сменить имя пользователя</h5>
+        <form method="post" class="mb-4">
+            {% csrf_token %}
+            <div class="input-group">
+                <input type="text" name="username" class="form-control bg-secondary text-white border-secondary" value="{{ request.user.username }}" required>
+                <button class="btn btn-primary" name="change_username" type="submit">Сохранить</button>
+            </div>
+        </form>
+
+        <h5>Сменить пароль</h5>
+        <form method="post">
+            {% csrf_token %}
+            {{ password_form.as_p }}
+            <button class="btn btn-warning" name="change_password" type="submit">Изменить пароль</button>
+        </form>
+
+    </div>
+</div>
+
+<style>
+form input, form select, form textarea {
+    background-color: #343434 !important;
+    color: #f8f9fa !important;
+    border: 1px solid #6c757d !important;
+    border-radius: 4px;
+}
+</style>
+{% endblock %}
+
+

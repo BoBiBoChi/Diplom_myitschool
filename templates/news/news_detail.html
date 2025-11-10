@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+
+    <div class="p-4 bg-dark text-white rounded shadow mb-2" style="max-width: 1530px; margin:auto;">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+            <div class="d-flex align-items-center mb-2 mb-md-0 gap-3">
+                <small>Дата публикации: {{ news_item.pub_date|date:"d.m.Y H:i" }}</small>
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-eye me-1"></i>
+                    <small>{{ news_item.views }}</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex align-items-center mb-3">
+            <h2 class="me-3" style="font-size:2rem;">{{ news_item.title }}</h2>
+            {% if user.is_authenticated %}
+            <div class="position-relative">
+                <button id="bookmarkBtnNews" class="btn btn-outline-light" style="font-size:1.2rem;">
+                    <i class="bi bi-bookmark"></i>
+                </button>
+                <div id="bookmarkModalNews" class="position-absolute top-100 start-0 bg-dark text-white p-3 rounded shadow" style="display:none; z-index:1050; width:300px; backdrop-filter: blur(3px);">
+                    <form method="post" action="{% url 'add_to_collection' 'news' news_item.id %}" id="addToCollectionFormNews">
+                        {% csrf_token %}
+                        <select name="collection_id" id="collectionSelectNews" class="form-select mb-2 bg-dark text-white border-secondary">
+                            <option value="" selected disabled>Выберите подборку или создайте новую...</option>
+                            {% for col in request.user.collections.all %}
+                                <option value="{{ col.id }}">{{ col.name }}</option>
+                            {% endfor %}
+                            <option value="new">Создать новую подборку...</option>
+                        </select>
+                        <input type="hidden" name="new_collection_name" id="newCollectionNameInputNews" value="">
+                        <button class="btn btn-primary w-100" type="submit">Добавить</button>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if news_item.image %}
+            <img src="{{ news_item.image.url }}" alt="{{ news_item.title }}" class="img-fluid mb-4 rounded news-main-img">
+        {% endif %}
+
+        <div class="mb-4 news-content" style="line-height:1.8; font-size:1.1rem;">
+            {{ news_item.content|safe }}
+        </div>
+
+        {% if news_item.game %}
+        <div class="card bg-secondary text-white mb-4 rounded shadow-sm">
+            <div class="row g-0">
+                {% if news_item.game.image %}
+                <div class="col-md-3">
+                    <img src="{{ news_item.game.image.url }}" class="img-fluid rounded-start game-card-img" alt="{{ news_item.game.title }}">
+                </div>
+                {% endif %}
+                <div class="col-md-9">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ news_item.game.title }}</h5>
+                        <p class="card-text"><strong>Жанр:</strong> {{ news_item.game.genre }}</p>
+                        <p class="card-text"><strong>Цена:</strong> {{ news_item.game.price }} руб.</p>
+                        <p class="card-text">{{ news_item.game.description|truncatechars:150 }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+
+    <div class="p-4 bg-dark text-white rounded shadow mt-3" style="max-width: 1530px; margin:auto;">
+        <h5>Добавить комментарий</h5>
+        {% if user.is_authenticated %}
+            <form method="post" class="mb-3">
+                {% csrf_token %}
+                {{ form.content }}
+                <button class="btn btn-primary mt-2" type="submit">Добавить</button>
+            </form>
+        {% else %}
+            <p><a href="{% url 'auth_page' %}?tab=login" class="text-info">Войдите</a>, чтобы комментировать.</p>
+        {% endif %}
+
+        {% if comments %}
+            <h5>Комментарии</h5>
+            {% for c in comments %}
+                <div class="p-3 mb-2 rounded" style="background-color: #3a3a3a;">
+                    <small style="color:#f8f9fa;">{{ c.author.username }} — {{ c.pub_date|date:"d.m.Y H:i" }}</small>
+                    <p class="mb-0" style="color:#f8f9fa;">{{ c.content }}</p>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const select = document.getElementById('collectionSelectNews');
+    const bookmarkBtn = document.getElementById('bookmarkBtnNews');
+    const bookmarkModal = document.getElementById('bookmarkModalNews');
+    const hiddenNewName = document.getElementById('newCollectionNameInputNews');
+    const form = document.getElementById('addToCollectionFormNews');
+
+    bookmarkBtn?.addEventListener('click', function(e){
+        bookmarkModal.style.display = bookmarkModal.style.display === 'block' ? 'none' : 'block';
+        e.stopPropagation();
+    });
+
+    document.addEventListener('click', function(e){
+        if(bookmarkModal.style.display === 'block' && !bookmarkModal.contains(e.target) && e.target !== bookmarkBtn){
+            bookmarkModal.style.display = 'none';
+        }
+    });
+
+    select?.addEventListener('change', function(){
+        if(this.value === 'new'){
+            const name = prompt('Введите название новой подборки:');
+            if(name){
+                hiddenNewName.value = name;
+                form.submit();
+            } else {
+                this.value = "";
+            }
+        } else {
+            hiddenNewName.value = '';
+        }
+    });
+});
+</script>
+
+<style>
+.news-content img, .news-main-img, .game-card-img { max-width: 100%; height: auto; display: block; margin: 10px 0; border-radius: 6px; object-fit: cover; }
+.game-card-img { width: 100%; height: 180px; object-fit: cover; }
+form textarea, form input, form select { background-color: #343434 !important; color: #f8f9fa !important; border: 1px solid #6c757d !important; border-radius: 4px; }
+textarea::placeholder { color: #f8f9fa !important; opacity: 1; }
+</style>
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+

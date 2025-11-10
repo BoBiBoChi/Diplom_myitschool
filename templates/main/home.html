@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+{% if main_news %}
+<div class="position-relative text-white main-news-wrapper"
+     style="height: calc(100vh - 3rem - 1rem - 2cm); border-radius: 10px; overflow: hidden;">
+    {% if main_news.image %}
+    <img src="{{ main_news.image.url }}" class="w-100 h-100 main-news-img"
+         style="object-fit: cover;" alt="{{ main_news.title }}">
+    {% endif %}
+
+    <div class="position-absolute top-0 start-0 p-4 w-100 d-flex justify-content-between">
+        <h2 class="fw-bold m-0">
+            <a href="/news/{{ main_news.id }}/" class="text-white main-news-title">{{ main_news.title }}</a>
+        </h2>
+        <p class="mb-0">{{ main_news.pub_date|date:"d.m.Y H:i" }}</p>
+    </div>
+
+    {% if other_news %}
+    <div class="other-news-wrapper position-absolute w-100" style="bottom: 0; overflow: hidden; padding-bottom: 20px;">
+        <div class="other-news-container d-flex gap-3"
+             style="padding: 0 2rem; overflow-x: auto; scroll-behavior: smooth;">
+            {% for news in other_news %}
+            <a href="/news/{{ news.id }}/" class="card-link text-decoration-none">
+                <div class="card bg-dark text-white other-news-card"
+                     style="min-width: 384px; height: 264px; border-radius: 10px; flex: 0 0 auto; position: relative; overflow: hidden;">
+                    {% if news.image %}
+                    <img src="{{ news.image.url }}" class="w-100 h-100 other-news-img"
+                         style="object-fit: cover; filter: brightness(70%);" alt="{{ news.title }}">
+                    {% endif %}
+                    <div class="card-img-overlay d-flex flex-column justify-content-end p-2">
+                        <div class="d-flex justify-content-between align-items-end">
+                            <h5 class="fw-bold m-0 other-news-title">{{ news.title|truncatechars:40 }}</h5>
+                            <small>{{ news.pub_date|date:"d.m.Y" }}</small>
+                        </div>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+        <button class="scroll-left" aria-label="prev">&lt;</button>
+        <button class="scroll-right" aria-label="next">&gt;</button>
+    </div>
+    {% endif %}
+</div>
+{% else %}
+<p>Главных новостей пока нет.</p>
+{% endif %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const container = document.querySelector('.other-news-container');
+    const btnLeft = document.querySelector('.scroll-left');
+    const btnRight = document.querySelector('.scroll-right');
+    if(container && btnLeft && btnRight){
+        btnLeft.addEventListener('click', () => { container.scrollBy({ left: -360, behavior: 'smooth' }); });
+        btnRight.addEventListener('click', () => { container.scrollBy({ left: 360, behavior: 'smooth' }); });
+    }
+});
+</script>
+
+<style>
+.main-news-title { text-decoration: none; transition: text-decoration 0.2s; }
+.main-news-title:hover { text-decoration: underline; }
+
+.other-news-container::-webkit-scrollbar { height: 8px; }
+.other-news-container::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.35); border-radius: 4px; }
+.other-news-container::-webkit-scrollbar-track { background: transparent; }
+
+.other-news-card:hover .other-news-img { transform: scale(1.05); transition: transform 0.28s ease; }
+.other-news-card { transition: transform 0.28s ease; }
+
+.other-news-title:hover { text-decoration: underline; }
+
+/* Стрелки прокрутки */
+.scroll-left, .scroll-right {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 2.6rem;
+    color: #66ccff;
+    border: none;
+    background: none;
+    cursor: pointer;
+    z-index: 10;
+    padding: 0 12px;
+    opacity: 0.85;
+}
+.scroll-left { left: 0; }
+.scroll-right { right: 0; }
+.scroll-left:hover, .scroll-right:hover {
+    color: #66ccff;
+    text-shadow: 0 0 8px rgba(102,204,255,0.35);
+    opacity: 1;
+}
+
+
+.card-link { color: inherit; }
+.card-link:hover { text-decoration: none; }
+</style>
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+
+

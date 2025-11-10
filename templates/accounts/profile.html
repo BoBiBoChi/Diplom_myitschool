@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <div class="p-4 bg-dark text-white rounded shadow mb-4">
+        <h2 class="mb-3">Создать подборку</h2>
+        <form method="post" action="{% url 'create_collection' %}">
+            {% csrf_token %}
+            <div class="input-group">
+                <input name="title" type="text" class="form-control bg-secondary text-white" placeholder="Название подборки" required>
+                <button class="btn btn-primary" type="submit">Создать</button>
+            </div>
+        </form>
+    </div>
+
+    {% if collections %}
+    <div class="p-4 bg-dark text-white rounded shadow mb-4">
+        <h4 class="mb-3">Ваши подборки</h4>
+        <select id="collectionSelect" class="form-select bg-secondary text-white" style="max-width:420px;">
+            <option value="">— Ничего не выбрано —</option>
+            {% for col in collections %}
+                <option value="{{ col.id }}" {% if selected_collection and selected_collection.id == col.id %}selected{% endif %}>
+                    {{ col.title }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    {% else %}
+    <div class="p-4 bg-dark text-white rounded shadow mb-4">
+        <p class="mb-0">У вас пока нет подборок — создайте первую выше.</p>
+    </div>
+    {% endif %}
+
+    {% if selected_collection %}
+    <div class="p-4 bg-dark text-white rounded shadow mb-4" id="collectionBlock">
+
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            <h3 class="m-0">{{ selected_collection.title }}</h3>
+
+            <div class="d-flex align-items-center gap-2">
+                <button id="closeCollectionBtn" class="text-white" style="background:none;border:none;font-size:1.6rem;line-height:1;cursor:pointer;">×</button>
+
+                <form method="post" action="{% url 'delete_collection' selected_collection.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary">Удалить подборку</button>
+                </form>
+            </div>
+        </div>
+
+        {% if collection_items %}
+        <div class="row g-4">
+            {% for it in collection_items %}
+                {% if it.game %}
+                {% with game=it.game %}
+                <div class="col-12">
+                    <div class="d-flex text-white align-items-center py-3" style="border-bottom:1px solid rgba(255,255,255,0.08);">
+                        {% if game.image %}
+                        <a href="{% url 'game_detail' game.id %}" class="flex-shrink-0" style="width:200px;height:120px;overflow:hidden;border-radius:8px;">
+                            <img src="{{ game.image.url }}" alt="{{ game.title }}" class="w-100 h-100" style="object-fit:cover;transition:transform 0.3s;">
+                        </a>
+                        {% endif %}
+                        <div class="ms-3 flex-grow-1">
+                            <a href="{% url 'game_detail' game.id %}" class="text-white text-decoration-none">
+                                <h5 class="mb-1 news-title" style="font-size:1.4rem;">{{ game.title }}</h5>
+                            </a>
+                            <div class="d-flex align-items-center gap-3 flex-wrap">
+                                <small>Жанр: {{ game.genre|join:", " }}</small>
+                                {% if game.platforms %}<small>Платформы: {{ game.platforms|join:", " }}</small>{% endif %}
+                                {% if game.release_date %}<small>Дата выхода: {{ game.release_date|date:"d.m.Y" }}</small>{% endif %}
+                                {% if game.average_rating_val %}<small>Средний рейтинг: {{ game.average_rating_val }}</small>{% endif %}
+                                <small>Отзывы: {{ game.reviews.count }}</small>
+                            </div>
+                        </div>
+
+                        <form method="post" action="{% url 'remove_from_collection' selected_collection.id it.ci_id %}" class="ms-3 flex-shrink-0 d-flex align-items-center">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary btn-sm" title="Удалить">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endwith %}
+
+                {% elif it.news %}
+                {% with news=it.news %}
+                <div class="col-12">
+                    <div class="d-flex text-white align-items-center py-3" style="border-bottom:1px solid rgba(255,255,255,0.08);">
+                        {% if news.image %}
+                        <a href="{% url 'news_detail' news.id %}" class="flex-shrink-0" style="width:200px;height:120px;overflow:hidden;border-radius:8px;">
+                            <img src="{{ news.image.url }}" alt="{{ news.title }}" class="w-100 h-100" style="object-fit:cover;transition:transform 0.3s;">
+                        </a>
+                        {% endif %}
+                        <div class="ms-3 flex-grow-1">
+                            <a href="{% url 'news_detail' news.id %}" class="text-white text-decoration-none">
+                                <h5 class="mb-1 news-title" style="font-size:1.4rem;">{{ news.title }}</h5>
+                            </a>
+                            <div class="d-flex align-items-center gap-3">
+                                <small>{{ news.pub_date|date:"d.m.Y H:i" }}</small>
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-eye me-1"></i>
+                                    <small>{{ news.views }}</small>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-chat-left-text me-1"></i>
+                                    <small>{{ news.comments.count }}</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form method="post" action="{% url 'remove_from_collection' selected_collection.id it.ci_id %}" class="ms-3 flex-shrink-0 d-flex align-items-center">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary btn-sm" title="Удалить">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endwith %}
+                {% endif %}
+            {% endfor %}
+        </div>
+        {% else %}
+            <p class="text-muted mb-0">В этой подборке пока нет элементов.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+</div>
+
+<script>
+(function(){
+    const select = document.getElementById('collectionSelect');
+    if (select) {
+        select.addEventListener('change', function(){
+            const v = this.value;
+            if (v) {
+                const url = new URL(window.location.href);
+                url.searchParams.set('collection_id', v);
+                window.location.href = url.toString();
+            } else {
+                const url = new URL(window.location.href);
+                url.searchParams.delete('collection_id');
+                window.location.href = url.pathname;
+            }
+        });
+    }
+
+    const closeBtn = document.getElementById('closeCollectionBtn');
+    if (closeBtn) {
+        closeBtn.addEventListener('click', function(){
+            const url = new URL(window.location.href);
+            url.searchParams.delete('collection_id');
+            window.location.href = url.pathname;
+        });
+    }
+})();
+</script>
+
+<style>
+.news-title, .popular-news-title { transition: color 0.25s, text-shadow 0.25s; }
+.news-title:hover, .popular-news-title:hover { color: #66ccff; text-shadow: 0 0 6px rgba(102,204,255,0.5); text-decoration: underline; }
+a:hover { background-color: rgba(255,255,255,0.03); }
+img { transition: transform 0.3s; }
+.flex-shrink-0 img:hover { transform: scale(1.05); }
+.btn-primary { background-color: #007bff; border-color: #007bff; }
+.btn-primary:hover { background-color: #0056b3; border-color: #0056b3; }
+.form-control.bg-secondary { background-color: #343434 !important; color: #f8f9fa !important; border: 1px solid #444 !important; }
+</style>
+
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+

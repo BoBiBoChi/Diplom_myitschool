@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<h1 class="mb-4 text-center fw-bold">Календарь релизов</h1>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <a href="{% url 'release_calendar_by_month' prev_year prev_month %}" class="btn btn-outline-primary">&lt;</a>
+    <h1 class="fw-bold">{{ month_name }} {{ year }}</h1>
+    <a href="{% url 'release_calendar_by_month' next_year next_month %}" class="btn btn-outline-primary">&gt;</a>
+</div>
+
+<div class="calendar-container d-flex flex-column gap-4">
+    {% for week in weeks %}
+    <div class="calendar-week p-3" style="background: rgba(20,24,36,0.75); border-radius: 12px; position: relative;">
+        <div class="date-label mb-2 text-primary fw-bold">
+            {{ week.start|date:"d.m.Y" }} - {{ week.end|date:"d.m.Y" }}
+        </div>
+        <div class="week-row-container position-relative">
+            {% if week.releases %}
+            <div class="week-row d-flex gap-3 overflow-auto pb-2">
+                {% for release in week.releases %}
+                    {% for game in release.games.all %}
+                    <div class="calendar-card" style="min-width: 200px;">
+                        <a href="/games/{{ game.id }}/" class="text-decoration-none">
+                            {% if game.image %}
+                            <img src="{{ game.image.url }}" alt="{{ game.title }}" class="calendar-img">
+                            {% else %}
+                            <img src="{% static 'images/placeholder.jpg' %}" alt="Нет изображения" class="calendar-img">
+                            {% endif %}
+                            <div class="calendar-info">
+                                <h5 class="fw-bold game-title">{{ game.title }}</h5>
+                                <p class="mb-1 text-muted">{{ game.genre }}</p>
+                                <small>Релиз: {{ release.date|date:"d.m.Y" }}<br>{{ game.price }}</small>
+                            </div>
+                        </a>
+                    </div>
+                    {% endfor %}
+                {% endfor %}
+            </div>
+            <button class="scroll-left" aria-label="prev">&lt;</button>
+            <button class="scroll-right" aria-label="next">&gt;</button>
+            {% else %}
+            <p class="text-muted mb-0">Нет релизов на эту неделю.</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const containers = document.querySelectorAll('.week-row-container');
+    containers.forEach(container => {
+        const row = container.querySelector('.week-row');
+        const btnLeft = container.querySelector('.scroll-left');
+        const btnRight = container.querySelector('.scroll-right');
+        if(row && btnLeft && btnRight){
+            btnLeft.addEventListener('click', () => { row.scrollBy({ left: -360, behavior: 'smooth' }); });
+            btnRight.addEventListener('click', () => { row.scrollBy({ left: 360, behavior: 'smooth' }); });
+        }
+    });
+});
+</script>
+
+<style>
+.calendar-container { display: flex; flex-direction: column; gap: 2rem; }
+.date-label { font-size: 1.2rem; }
+
+.week-row { display: flex; gap: 1rem; overflow-x: auto; scroll-behavior: smooth; padding-bottom: 0.5rem; }
+
+.calendar-card {
+    background: #1b2433;
+    border-radius: 10px;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    flex: 0 0 auto;
+}
+.calendar-card:hover { transform: scale(1.05); box-shadow: 0 0 12px rgba(102,204,255,0.45); }
+.calendar-img { width: 100%; height: 160px; object-fit: cover; transition: transform 0.3s ease; }
+.calendar-card:hover .calendar-img { transform: scale(1.05); }
+.calendar-info { padding: 0.5rem; color: #fff; }
+.game-title { color: #fff; transition: color 0.2s, text-shadow 0.25s; }
+.game-title:hover { color: #66ccff; text-shadow: 0 0 8px rgba(102,204,255,0.6); }
+
+.scroll-left, .scroll-right {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 2.6rem;
+    color: #66ccff;
+    border: none;
+    background: none;
+    cursor: pointer;
+    z-index: 10;
+    padding: 0 12px;
+    opacity: 0.85;
+}
+.scroll-left { left: 0; }
+.scroll-right { right: 0; }
+.scroll-left:hover, .scroll-right:hover {
+    color: #66ccff;
+    text-shadow: 0 0 8px rgba(102,204,255,0.35);
+    opacity: 1;
+}
+
+.week-row::-webkit-scrollbar { height: 8px; }
+.week-row::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.35); border-radius: 4px; }
+.week-row::-webkit-scrollbar-track { background: transparent; }
+</style>
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+
